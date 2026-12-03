@@ -855,7 +855,7 @@ export function DistrictLabels({
       'KUALA LUMPUR': [-7.8, 0.5],
       'W.P. PUTRAJAYA': [-7.4, 2.7],
       PUTRAJAYA: [-7.4, 2.7],
-      'NEGERI SEMBILAN': [-7.1, 5.2],
+      'NEGERI SEMBILAN': [-7.1, 3.9],
       MELAKA: [-6.9, 5.2],
       JOHOR: [3.3, -1.9],
       KELANTAN: [1.8, -8.4],
@@ -997,7 +997,11 @@ export function DistrictLabels({
       const overlapsBox = (a: Box, b: Box, pad = 0) => a.x < b.x + b.w + pad && a.x + a.w + pad > b.x && a.y < b.y + b.h + pad && a.y + a.h + pad > b.y;
       const trainedPlaced = new Map(placed);
       const placedBoxes: Box[] = [];
-      for (const req of requests) {
+      // Place west state cards in their trained top-to-bottom order so the
+      // de-overlap push-down keeps Negeri Sembilan above Melaka and under
+      // Putrajaya on every screen.
+      const ordered = [...requests].sort((a, b) => (STATE_LEFT_ORDER[a.id.toUpperCase()] ?? 99) - (STATE_LEFT_ORDER[b.id.toUpperCase()] ?? 99));
+      for (const req of ordered) {
         const t = STATE_TRAINED_OFFSET[req.id.toUpperCase()];
         if (!t) continue;
         const { w, h } = req.sizes[0];

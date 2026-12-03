@@ -112,7 +112,13 @@ function FocusView({ focus, fullscreen, resetCount, level }: { focus?: LatLngBox
       if (level === 'daerah' && fullscreen) map.fitBounds(focus, { paddingTopLeft: [24, 150], paddingBottomRight: [24, 24], maxZoom: 10, animate: false });
       else map.fitBounds(focus, { padding: level === 'daerah' ? [64, 64] : [24, 24], maxZoom: 10, animate: false });
     }
-    else map.fitBounds(MALAYSIA_BOUNDS, { padding: [2, 2], animate: false });
+    else {
+      // Muhammad (3 Dec 2026): the fullscreen Negeri card positions were
+      // trained on the 1100x620 simulation. Zoom out toward that fit
+      // (45px padding) so the trained positions fit the screen.
+      if (level === 'negeri' && fullscreen) map.fitBounds(MALAYSIA_BOUNDS, { padding: [45, 45], animate: false });
+      else map.fitBounds(MALAYSIA_BOUNDS, { padding: [2, 2], animate: false });
+    }
   }, [map, focus, fullscreen, resetCount, level]);
   return null;
 }
