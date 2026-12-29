@@ -246,7 +246,7 @@ export function FilterBar() {
   const setFilter = useFilterStore((s) => s.setFilter);
   const reset = useFilterStore((s) => s.reset);
 
-  const { weeks, isLoading: weeksLoading } = useWeeks();
+  const { weeks, isLoading: weeksLoading, isError: weeksError } = useWeeks();
   const weekOptions = filter.tahun ? weeks.filter((w) => w.endsWith(filter.tahun!)) : weeks;
   const newest = weekOptions[0];
   const setWeek = useFilterStore((s) => s.setWeek);
@@ -359,10 +359,15 @@ export function FilterBar() {
         />
         <SelectField
           label="Minggu"
-          value={weekMode === 'all' || !week ? ALL_WEEKS : week}
+          // Until the week list has loaded the newest week is not known yet, so
+          // show "Memuat..." (or the failure) instead of a misleading "Semua".
+          value={
+            weekMode === 'all' ? ALL_WEEKS : weeksLoading || weeksError ? '' : week ?? ALL_WEEKS
+          }
           options={[ALL_WEEKS, ...weekOptions]}
           loading={weeksLoading}
-          showEmpty={false}
+          showEmpty={weeksError}
+          placeholder="Gagal dimuat, muat semula halaman"
           formatLabel={(v) => (v === ALL_WEEKS ? 'Semua' : v)}
           onChange={(v) => {
             if (!v) return;

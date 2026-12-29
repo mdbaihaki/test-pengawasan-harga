@@ -41,7 +41,7 @@ export function useWeeks() {
     [query.data]
   );
 
-  return { weeks, isLoading: query.isLoading };
+  return { weeks, isLoading: query.isLoading, isError: query.isError && weeks.length === 0 };
 }
 
 /**
