@@ -6,7 +6,7 @@ import axios from 'axios';
  * Authenticates as an Azure AD service principal (client credentials flow)
  * and runs DAX queries against a Power BI dataset via the Execute Queries API.
  *
- * Required environment variables (see backend/.env):
+ * Required environment variables (see apps/api/.env):
  *   PBI_TENANT_ID, PBI_CLIENT_ID, PBI_CLIENT_SECRET,
  *   PBI_WORKSPACE_ID, PBI_DATASET_ID
  */

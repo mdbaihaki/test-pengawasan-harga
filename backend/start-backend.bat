@@ -1,4 +1,4 @@
 @echo off
-cd /d "%~dp0"
-set "CORS_ORIGIN=https://test-pengawasan-harga.vercel.app"
-npm run dev > backend-dev.log 2>&1
+rem Forwarding stub: the scheduled task 'KIRO Backend' still points here.
+rem Delete this folder after the task is changed to apps\api\start-backend.bat.
+call "%~dp0..\apps\api\start-backend.bat"

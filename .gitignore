@@ -15,9 +15,6 @@ dist/
 out/
 build/
 
-# Prisma
-backend/node_modules/.prisma/
-
 # Logs
 logs/
 *.log
@@ -50,4 +47,4 @@ Thumbs.db
 institutionbm-blank-2026.csv
 
 # Shared slicer settings written by the backend
-backend/data/
+apps/api/data/

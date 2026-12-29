@@ -1,0 +1,9 @@
+# HTTPS in front of the API. Caddy gets and renews the Let's Encrypt
+# certificate by itself; the DNS name must point at this server and ports
+# 80 and 443 must be open. Replace api.example.com with the real name.
+#
+# Install: sudo cp deploy/caddy/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
+api.example.com {
+	# The API already compresses its responses.
+	reverse_proxy 127.0.0.1:3001
+}
