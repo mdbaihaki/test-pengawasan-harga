@@ -1,0 +1,480 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 224.3 76.3% 48%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  
+  html {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm;
+  }
+  
+  .card-header {
+    @apply px-6 py-4 border-b border-gray-200 dark:border-gray-700;
+  }
+  
+  .card-title {
+    @apply text-lg font-semibold text-gray-900 dark:text-gray-100;
+  }
+  
+  .card-content {
+    @apply p-6;
+  }
+  
+  .btn {
+    @apply inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+  }
+  
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90;
+  }
+  
+  .btn-secondary {
+    @apply bg-secondary text-secondary-foreground hover:bg-secondary/80;
+  }
+  
+  .btn-outline {
+    @apply border border-input bg-background hover:bg-accent hover:text-accent-foreground;
+  }
+  
+  .btn-destructive {
+    @apply bg-destructive text-destructive-foreground hover:bg-destructive/90;
+  }
+  
+  .btn-sm {
+    @apply h-9 rounded-md px-3;
+  }
+  
+  .btn-md {
+    @apply h-10 px-4 py-2;
+  }
+  
+  .btn-lg {
+    @apply h-11 rounded-md px-8;
+  }
+  
+  .input {
+    @apply flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  
+  .label {
+    @apply text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70;
+  }
+  
+  .badge {
+    @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2;
+  }
+  
+  .badge-success {
+    @apply border-transparent bg-success text-success-foreground hover:bg-success/80;
+  }
+  
+  .badge-warning {
+    @apply border-transparent bg-warning text-warning-foreground hover:bg-warning/80;
+  }
+  
+  .badge-danger {
+    @apply border-transparent bg-danger text-danger-foreground hover:bg-danger/80;
+  }
+  
+  .badge-info {
+    @apply border-transparent bg-primary text-primary-foreground hover:bg-primary/80;
+  }
+}
+
+/* No focus outline on the chart zoom bar (the browser draws a black frame on the handle you click). */
+.recharts-wrapper .recharts-brush *:focus,
+.recharts-wrapper .recharts-brush *:focus-visible,
+.recharts-wrapper .recharts-brush:focus,
+.recharts-wrapper .recharts-brush:focus-visible {
+  outline: none;
+}
+
+/* No square focus frame around a clicked map state: the browser draws a
+   rectangular outline around the clicked Leaflet path's bounding box. */
+.leaflet-container .leaflet-interactive:focus,
+.leaflet-container .leaflet-interactive:focus-visible,
+.leaflet-container path.leaflet-interactive:focus,
+.leaflet-container path.leaflet-interactive:focus-visible {
+  outline: none;
+}
+
+/* The map bubble of the state picked in the Negeri filter fades in and out slowly. */
+@keyframes bubble-blink {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.25);
+  }
+}
+.bubble-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bubble-blink 2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble-blink {
+    animation: none;
+  }
+}
+
+/* District labels on the map (name, price and change next to each bubble). */
+.dl-wrap {
+  background: transparent !important;
+  border: 0 !important;
+  pointer-events: none;
+}
+.dl {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 8px 0 7px;
+  background: #fff;
+  border-left: 4px solid var(--c);
+  border-radius: 8px;
+  box-shadow: 0 1px 5px rgba(15, 23, 42, 0.28);
+  white-space: nowrap;
+  line-height: 1.15;
+  font-family: inherit;
+  pointer-events: none;
+}
+.dl-bar-right {
+  border-left: 0;
+  border-right: 4px solid var(--c);
+  padding: 0 7px 0 8px;
+}
+.dl-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  font-size: 9px;
+  font-weight: 600;
+  color: #64748b;
+}
+.dl b {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.dl i {
+  flex: none;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--t);
+}
+.dl-compact {
+  gap: 4px;
+}
+.dl-compact .dl-name {
+  max-width: 60px;
+  flex: none;
+}
+.dl-compact b {
+  font-size: 10px;
+}
+.dl-compact i {
+  font-size: 9px;
+}
+.dl-stacked {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+.dl-stacked .dl-name {
+  max-width: 78px;
+}
+.dl-outside {
+  white-space: normal;
+}
+.dl-outside .dl-name {
+  max-width: 104px;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  text-align: center;
+  line-height: 1;
+}
+.dl-row2 {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.dl-title {
+  width: 100%;
+  text-align: center;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.14);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--t);
+  line-height: 1.15;
+}
+.dl-dash {
+  flex: none;
+  font-size: 12px;
+  color: #94a3b8;
+}
+/* Redesigned change-extreme card (Muhammad, 4 Dec 2026). */
+.dl-change {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 14px 14px 12px;
+  border: 1px solid rgba(15, 23, 42, 0.05);
+  border-radius: 20px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12), 0 2px 8px rgba(15, 23, 42, 0.06);
+  font-family: 'Century Gothic', AppleGothic, Futura, 'Trebuchet MS', sans-serif;
+}
+.dl-change-down {
+  background: linear-gradient(120deg, #ffffff 0%, #fff7f8 58%, #ffe9ec 100%);
+}
+.dl-change-up {
+  background: linear-gradient(120deg, #ffffff 0%, #f4fdf8 58%, #e3f7ec 100%);
+}
+.dl-change-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dl-change-chip {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
+}
+.dl-change-down .dl-change-chip {
+  background: linear-gradient(135deg, #fb4d6d, #d90429);
+}
+.dl-change-up .dl-change-chip {
+  background: linear-gradient(135deg, #12b981, #059669);
+}
+.dl-change-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+}
+.dl-change-down .dl-change-title {
+  color: #be123c;
+}
+.dl-change-up .dl-change-title {
+  color: #047857;
+}
+.dl-change-line {
+  height: 1px;
+  margin: 9px 0;
+}
+.dl-change-down .dl-change-line {
+  background: linear-gradient(90deg, rgba(190, 18, 60, 0.55), rgba(190, 18, 60, 0.06));
+}
+.dl-change-up .dl-change-line {
+  background: linear-gradient(90deg, rgba(4, 120, 87, 0.55), rgba(4, 120, 87, 0.06));
+}
+.dl-change-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dl-change-left {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.dl-change-district {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 600;
+}
+.dl-change-dash {
+  flex: none;
+  color: #94a3b8;
+  font-size: 13px;
+}
+.dl-change-price {
+  flex: none;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+}
+.dl-change-badge {
+  flex: none;
+  border-radius: 999px;
+  padding: 5px 11px;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+}
+.dl-change-down .dl-change-badge {
+  background: linear-gradient(135deg, #fb4d6d, #d90429);
+}
+.dl-change-up .dl-change-badge {
+  background: linear-gradient(135deg, #12b981, #059669);
+}
+/* Full-screen district view: bigger info text. */
+.dl-big {
+  gap: 7px;
+}
+.dl-big .dl-name {
+  font-size: 12px;
+  flex: none;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+.dl-big b {
+  font-size: 15px;
+}
+.dl-big i {
+  font-size: 13px;
+}
+.dl-big.dl-compact {
+  gap: 5px;
+}
+.dl-big.dl-compact .dl-name {
+  max-width: none;
+}
+.dl-big.dl-compact b {
+  font-size: 13px;
+}
+.dl-big.dl-compact i {
+  font-size: 12px;
+}
+.dl-big.dl-stacked .dl-name {
+  max-width: none;
+}
+/* State labels in Negeri full screen keep the full state name. */
+.dl-state .dl-name,
+.dl-state.dl-compact .dl-name,
+.dl-state.dl-stacked .dl-name {
+  max-width: none;
+}
+
+
+/* ---------- Dark mode (Muhammad, 3 Dec 2026) ---------- */
+.dark {
+  color-scheme: dark;
+}
+.dark .bg-slate-50 { background-color: #020617; }
+.dark .bg-white { background-color: #0f172a; }
+.dark .bg-white\/95 { background-color: rgba(15, 23, 42, 0.95); }
+.dark .bg-white\/90 { background-color: rgba(15, 23, 42, 0.9); }
+.dark .bg-white\/80 { background-color: rgba(15, 23, 42, 0.8); }
+.dark .bg-slate-100 { background-color: #1e293b; }
+.dark .bg-slate-200 { background-color: #334155; }
+.dark .hover\:bg-slate-50:hover { background-color: #1e293b; }
+.dark .hover\:bg-slate-100:hover { background-color: #334155; }
+.dark .text-slate-900, .dark .text-slate-800 { color: #f1f5f9; }
+.dark .text-slate-700 { color: #e2e8f0; }
+.dark .text-slate-600 { color: #cbd5e1; }
+.dark .text-slate-500, .dark .text-slate-400 { color: #94a3b8; }
+.dark .text-slate-300 { color: #64748b; }
+.dark .border-slate-100, .dark .border-slate-200, .dark .border-slate-300 { border-color: #1e293b; }
+.dark select, .dark input, .dark textarea {
+  background-color: #0f172a;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+.dark ::-webkit-scrollbar-thumb { background: #334155; }
+
+/* Map labels, controls and tiles in dark mode. */
+.dark .dl { background: #0f172a; box-shadow: 0 1px 5px rgba(0, 0, 0, 0.6); }
+.dark .dl-name { color: #94a3b8; }
+.dark .dl b { color: #f1f5f9; }
+.dark .dl-title { border-bottom-color: rgba(148, 163, 184, 0.25); }
+.dark .dl-change { background: linear-gradient(180deg, #0f172a, #111827); border-color: rgba(148, 163, 184, 0.18); }
+.dark .dl-change-district { color: #94a3b8; }
+.dark .dl-change-price { color: #f1f5f9; }
+.dark .leaflet-container { background: #020617; }
+.dark .leaflet-tile-pane { filter: invert(90%) hue-rotate(180deg) brightness(0.92) contrast(0.92); }
+.dark .leaflet-bar a { background: #0f172a; color: #f1f5f9; border-color: #334155; }
+.dark .leaflet-tooltip { background: #0f172a; color: #f1f5f9; border-color: #334155; }
+
+/* Charts in dark mode. */
+.dark .recharts-text { fill: #94a3b8; }
+.dark .recharts-cartesian-grid line { stroke: #1e293b; }
+.dark .recharts-tooltip-wrapper .recharts-default-tooltip {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #f1f5f9;
+}

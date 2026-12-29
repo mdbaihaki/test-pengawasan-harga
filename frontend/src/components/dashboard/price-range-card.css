@@ -1,0 +1,431 @@
+/*
+ * Kad Julat Harga. Styles taken from the supplied design (kad-julat-harga-m44-2026),
+ * with every class prefixed "kj-" so nothing clashes with the rest of the app.
+ * The design's dark-mode colours are left out: the dashboard itself is light only.
+ */
+.kj {
+  --card: #ffffff;
+  --ink: #12211e;
+  --muted: #5f726c;
+  --faint: #8ba29a;
+  --line: #e2ece8;
+  --teal: #0da08c;
+  --teal-deep: #06705f;
+  --avg-bg: #dcf5e1;
+  --avg-line: #1d9e50;
+  --shadow: 0 24px 60px -18px rgba(6, 64, 54, 0.28), 0 4px 14px rgba(6, 64, 54, 0.08);
+  --spectrum-v: linear-gradient(180deg, #f28da6 0%, #f6a58d 16%, #fccd7c 34%, #fbe38c 54%, #9adfa4 80%, #6fd3a1 100%);
+  --box-bg: #ededed;
+  --side-grey: #a6aca9;
+  --font-jk: var(--font-jakarta), 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-qt: var(--font-quantico), 'Quantico', system-ui, sans-serif;
+  --font-title: var(--font-qt);
+
+  width: 100%;
+  max-width: 272px;
+  margin-inline: auto;
+  /* Fills the row, so the card is as tall as the map and the trend chart beside it. */
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-jk);
+  color: var(--ink);
+}
+.kj *,
+.kj *::before,
+.kj *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Card ---------- */
+.kj-card {
+  background: var(--card);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Header ---------- */
+.kj-head {
+  position: relative;
+  background: linear-gradient(135deg, #0db49b 0%, #07957e 55%, #05705e 100%);
+  color: #fff;
+  margin: 0;
+  border-radius: 22px 22px 0 0;
+  padding: 15px 15px 13px;
+  overflow: hidden;
+  text-align: center;
+}
+.kj-head::after {
+  content: '';
+  position: absolute;
+  right: -46px;
+  top: -46px;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  border: 26px solid rgba(255, 255, 255, 0.1);
+}
+.kj-head::before {
+  content: '';
+  position: absolute;
+  right: 52px;
+  bottom: -64px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+}
+.kj-head h1 {
+  font-family: var(--font-title);
+  font-size: clamp(21px, 6vw, 24px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin: 2px 0 2px;
+  position: relative;
+  z-index: 1;
+  line-height: 1.1;
+}
+.kj-thin {
+  font-weight: 400;
+  opacity: 0.8;
+}
+.kj-dates {
+  font-family: var(--font-jk);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  opacity: 0.95;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+}
+.kj-sep {
+  width: 22px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 2px;
+}
+
+/* ---------- Chart zone ---------- */
+/* MAKS. / PURATA / MIN. at the left, level with each dot; RM scale in the middle,
+   spectrum bar, then the value boxes at the right. */
+.kj-chart-zone {
+  padding: 16px 14px 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.kj-stage {
+  display: flex;
+  gap: 13px;
+  flex: 1;
+  min-height: 318px;
+  margin: 2px 0;
+}
+.kj-col {
+  position: relative;
+  flex: none;
+}
+.kj-col-labels {
+  width: 42px;
+}
+.kj-col-axis {
+  width: 31px;
+  margin-right: -13px;
+}
+.kj-col-track {
+  width: 28px;
+}
+.kj-col-boxes {
+  flex: 1;
+  min-width: 0;
+}
+.kj-inner {
+  position: absolute;
+  top: 23px;
+  bottom: 23px;
+  left: 0;
+  right: 0;
+}
+
+.kj-side-label {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  font-family: var(--font-jk);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--side-grey);
+  white-space: nowrap;
+  line-height: 1;
+}
+/* The average can sit next to the highest or lowest price; keep its label clear of theirs. */
+.kj-side-label.kj-avg {
+  top: clamp(12px, var(--avg-top), calc(100% - 12px));
+}
+
+.kj-axis-label {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-jk);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  line-height: 1;
+}
+.kj-tick {
+  flex: none;
+  width: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--faint);
+  opacity: 0.65;
+}
+
+/* Vertical spectrum bar and its markers */
+.kj-spectrum-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 16px;
+  border-radius: 999px;
+  transform: translateX(-50%);
+  background: var(--spectrum-v);
+  box-shadow: inset 1px 0 2px rgba(255, 255, 255, 0.5), inset -1px 0 2px rgba(0, 0, 0, 0.08);
+  transform-origin: center top;
+  animation: kj-growY 0.45s cubic-bezier(0.22, 0.9, 0.3, 1) both 0.05s;
+}
+@keyframes kj-growY {
+  from {
+    transform: translateX(-50%) scaleY(0);
+  }
+  to {
+    transform: translateX(-50%) scaleY(1);
+  }
+}
+.kj-dot {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  animation: kj-pop 0.3s cubic-bezier(0.22, 0.9, 0.3, 1.4) both;
+}
+@keyframes kj-pop {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+.kj-dot.kj-high {
+  top: 0%;
+  width: 21px;
+  height: 21px;
+  background: #e2607e;
+  border: 3.5px solid var(--card);
+  box-shadow: 0 2px 7px rgba(160, 40, 70, 0.4);
+  animation-delay: 0.15s;
+}
+.kj-dot.kj-low {
+  top: 100%;
+  width: 21px;
+  height: 21px;
+  background: #3cb179;
+  border: 3.5px solid var(--card);
+  box-shadow: 0 2px 7px rgba(20, 110, 70, 0.4);
+  animation-delay: 0.3s;
+}
+.kj-dot.kj-avg {
+  top: var(--avg-top);
+  width: 27px;
+  height: 27px;
+  background: var(--teal-deep);
+  border: 4px solid var(--card);
+  box-shadow: 0 3px 10px rgba(6, 60, 50, 0.45);
+  animation-delay: 0.22s;
+}
+
+/* Value boxes, level with their dots; text is "RM xx /unit" */
+.kj-box {
+  position: absolute;
+  left: 0;
+  right: 0;
+  min-height: 2rem;
+  height: 32px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--box-bg);
+  border: 2px solid transparent;
+  border-radius: 10px;
+  padding: 0 6px;
+  font-family: var(--font-qt);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: border-color 0.18s, box-shadow 0.18s;
+  animation: kj-rise 0.3s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+@keyframes kj-rise {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* MAKS. / MIN. boxes do not pass the ends of the bar: the top edge of MAKS. lines up with
+   the top of the red dot (radius 10.5px), the bottom edge of MIN. with the bottom of the green dot. */
+.kj-box.kj-high {
+  top: 0%;
+  transform: translateY(-10.5px);
+  animation-delay: 0.05s;
+}
+.kj-box.kj-low {
+  top: 100%;
+  transform: translateY(calc(-100% + 10.5px));
+  animation-delay: 0.18s;
+}
+.kj-rm {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--ink);
+}
+.kj-val {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+.kj-unit {
+  font-size: 8.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* PURATA: light green box with a green frame */
+.kj-box.kj-avg {
+  /* Follows the average, but stays clear of the MAKS. and MIN. boxes (21.5px + 4px gap + 18px half-height). */
+  top: clamp(43.5px, var(--avg-top), calc(100% - 43.5px));
+  height: 36px;
+  animation-delay: 0.1s;
+  background: var(--avg-bg);
+  border-color: var(--avg-line);
+  border-width: 2.5px;
+}
+.kj-box.kj-avg .kj-val {
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.kj-box.kj-active {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--teal) 25%, transparent);
+}
+.kj-box.kj-avg.kj-active {
+  border-color: var(--avg-line);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--avg-line) 30%, transparent);
+}
+.kj-box:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+/* Long unit names (TANGKAI, 5 KEPING) or long prices need a little more room in the box. */
+.kj-card[data-tight] .kj-box {
+  gap: 3px;
+  padding: 0 4px;
+}
+.kj-card[data-tight] .kj-val {
+  font-size: 12.5px;
+}
+.kj-card[data-tight] .kj-box.kj-avg .kj-val {
+  font-size: 13.5px;
+}
+.kj-card[data-tight] .kj-unit {
+  font-size: 7.5px;
+}
+
+.kj-empty {
+  display: flex;
+  flex: 1;
+  min-height: 318px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (max-width: 400px) {
+  .kj-chart-zone {
+    padding: 14px 11px 12px;
+  }
+  .kj-stage {
+    gap: 9px;
+    min-height: 296px;
+  }
+  .kj-col-axis {
+    margin-right: -10px;
+  }
+  .kj-col-labels {
+    width: 36px;
+  }
+  .kj-side-label {
+    font-size: 8px;
+  }
+  .kj-box {
+    gap: 4px;
+  }
+  .kj-val {
+    font-size: 13px;
+  }
+  .kj-box.kj-avg .kj-val {
+    font-size: 14.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kj-spectrum-bar,
+  .kj-dot,
+  .kj-box {
+    animation: none;
+  }
+}
+
+
+/* Dark mode (3 Dec 2026): same card, dark surface. */
+.dark .kj {
+  --card: #0f172a;
+  --ink: #f1f5f9;
+  --muted: #94a3b8;
+  --faint: #64748b;
+  --line: #1e293b;
+  --avg-bg: #052e16;
+  --box-bg: #1e293b;
+  --side-grey: #64748b;
+  --shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.6), 0 4px 14px rgba(0, 0, 0, 0.4);
+}

@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environment files (contain local credentials/secrets)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Build output
+dist/
+.next/
+out/
+build/
+
+# Prisma
+backend/node_modules/.prisma/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Testing
+coverage/
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# TypeScript
+*.tsbuildinfo
+
+# Misc
+.turbo/
+*.tmp
+*.tmp.js
+
+# Vercel CLI link (project/org IDs) and its pulled env files
+.vercel
+
+# Unused raw data export kept locally only (not used by the code)
+institutionbm-blank-2026.csv
+
+# Shared slicer settings written by the backend
+backend/data/
