@@ -14,12 +14,17 @@ interface ApiInstance extends Omit<AxiosInstance, 'get' | 'post' | 'put' | 'patc
   delete<T = any>(url: string, config?: AxiosRequestConfig): Promise<T>;
 }
 
+// The backend gives each Power BI query up to 50 s (including 429/503
+// retries) and always answers within that budget. Wait a little longer than
+// that, so a slow variety is never cut off by the browser first.
+const API_TIMEOUT_MS = 60_000;
+
 const apiClient = axios.create({
   baseURL: `${API_BASE_URL}/api/${API_VERSION}`,
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000,
+  timeout: API_TIMEOUT_MS,
 }) as ApiInstance;
 
 // Request interceptor

@@ -32,38 +32,3 @@ export const getEmbedConfig = async (_req: Request, res: Response) => {
     });
   }
 };
-
-/**
- * POST /api/v1/powerbi/query
- * Body: { "dax": "EVALUATE TOPN(100, 'TableName')" }
- * Runs an arbitrary DAX query against the configured dataset.
- */
-export const runPowerBIQuery = async (req: Request, res: Response) => {
-  try {
-    const { dax } = req.body;
-
-    if (!dax || typeof dax !== 'string') {
-      return res.status(400).json({
-        success: false,
-        error: 'Body must include a "dax" string with a DAX query.',
-        timestamp: new Date(),
-      });
-    }
-
-    const rows = await PowerBIService.executeQuery(dax);
-
-    return res.json({
-      success: true,
-      data: rows,
-      row_count: rows.length,
-      timestamp: new Date(),
-    });
-  } catch (error: any) {
-    console.error('Error running Power BI query:', error);
-    return res.status(502).json({
-      success: false,
-      error: error.message || 'Failed to run Power BI query',
-      timestamp: new Date(),
-    });
-  }
-};

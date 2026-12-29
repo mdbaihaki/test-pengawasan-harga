@@ -3,6 +3,9 @@ const path = require('path');
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // This app is self-contained. Without this, Next.js picks up unrelated
+  // lockfiles in parent folders and guesses the wrong workspace root.
+  outputFileTracingRoot: __dirname,
   typedRoutes: true,
   images: {
     domains: [],

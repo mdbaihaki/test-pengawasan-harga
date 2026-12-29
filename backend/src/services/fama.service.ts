@@ -205,6 +205,23 @@ function cleanRows(rows: Record<string, any>[]): Record<string, any>[] {
   });
 }
 
+/** How many grouped-variety queries the change summary runs at the same time. */
+const GROUP_QUERY_CONCURRENCY = 3;
+
+/** Like Promise.all over `items`, but with at most `limit` calls running at once. Results keep input order. */
+async function mapWithConcurrency<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      results[i] = await fn(items[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
 export class FamaService {
   /**
    * Distinct values for one hierarchy level, optionally filtered by the
@@ -410,13 +427,19 @@ SUMMARIZECOLUMNS(
       })
       .filter((row): row is NonNullable<typeof row> => !!row && !!row.negeri);
 
-    for (const canonical of Object.keys(VARIETY_GROUPS)) {
-      const groupRows = await FamaService.getMap({ ...summaryFilter, varieti: canonical }, 'negeri');
-      for (const row of groupRows) {
+    // The grouped varieties need one query each. Run a few at a time (not all
+    // at once, to stay clear of Power BI's 429 throttle) and add the results in
+    // the same order as before.
+    const canonicals = Object.keys(VARIETY_GROUPS);
+    const groupResults = await mapWithConcurrency(canonicals, GROUP_QUERY_CONCURRENCY, (canonical) =>
+      FamaService.getMap({ ...summaryFilter, varieti: canonical }, 'negeri')
+    );
+    canonicals.forEach((canonical, i) => {
+      for (const row of groupResults[i]) {
         const summaryRow = toSummaryRow(row, canonical);
         if (summaryRow?.negeri) rows.push(summaryRow);
       }
-    }
+    });
 
     return rows.sort(
       (a, b) => a.negeri.localeCompare(b.negeri) || a.varieti.localeCompare(b.varieti)
@@ -439,8 +462,8 @@ SUMMARIZECOLUMNS(
     //
     // For a whole week the measures are plain AVERAGE/MAX/MIN too (checked on
     // 11 different selections: same figures), but they take about 5 s against
-    // 0.2 s. For a single chosen date they take about 19 s, which is longer than
-    // the browser waits (10 s), so the plain statistics are used for every case.
+    // 0.2 s. For a single chosen date they take about 19 s, which was longer than
+    // the browser waited at the time (10 s), so the plain statistics are used for every case.
     // For one date this gives that date's own lowest price (the measure reports
     // the whole week's lowest price there).
     const purata = `AVERAGE(${COL.price})`;

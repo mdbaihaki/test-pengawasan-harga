@@ -25,12 +25,20 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 const API_PREFIX = process.env.API_PREFIX || '/api/v1';
 
+// On the server the API sits behind an HTTPS reverse proxy on the same machine
+// (see deploy/). Trust only that local proxy, so req.ip is the real client.
+app.set('trust proxy', 'loopback');
+
 // Middleware
 app.use(helmet());
 // CORS: in development allow any localhost/127.0.0.1 port (the Next.js dev
 // server may fall back to 3001/3002/etc. when 3000 is taken). In production
-// restrict strictly to the configured CORS_ORIGIN.
-const corsOrigin = process.env.CORS_ORIGIN || 'http://localhost:3000';
+// restrict strictly to the configured CORS_ORIGIN. Surrounding spaces and a
+// trailing slash are removed, because a browser Origin never has them.
+const corsOrigin = (process.env.CORS_ORIGIN || 'http://localhost:3000').trim().replace(/\/+$/, '');
+if (corsOrigin === '*' || corsOrigin.includes(',')) {
+  throw new Error('CORS_ORIGIN must be exactly one origin, e.g. https://example.vercel.app');
+}
 app.use(cors({
   origin: (origin, callback) => {
     // Allow non-browser clients (curl, server-to-server) with no origin.
@@ -44,7 +52,7 @@ app.use(cors({
 
     if (origin === corsOrigin) return callback(null, true);
 
-    return callback(new Error(`Not allowed by CORS: ${origin}`));
+    return callback(Object.assign(new Error(`Not allowed by CORS: ${origin}`), { statusCode: 403 }));
   },
   credentials: true,
 }));
@@ -123,13 +131,13 @@ const server = app.listen(PORT, () => {
 });
 
 // Handle unhandled promise rejections
-process.on('unhandledRejection', (reason, promise) => {
-  logger.error('Unhandled Rejection at:', promise, 'reason:', reason);
+process.on('unhandledRejection', (reason) => {
+  logger.error({ err: reason }, 'Unhandled Rejection');
 });
 
-// Handle uncaught exceptions
+// Handle uncaught exceptions. The service manager (systemd/PM2) restarts the process.
 process.on('uncaughtException', (error) => {
-  logger.error('Uncaught Exception:', error);
+  logger.error({ err: error }, 'Uncaught Exception');
   process.exit(1);
 });
 

@@ -212,14 +212,6 @@ export default function PriceMapInner({
     [points, centers, level, priceMode]
   );
 
-  // Pulse phase for blinking bubbles: the radius itself grows and shrinks
-  // on a 2-second cycle, so the pulse shows in every build.
-  const [pulse, setPulse] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setPulse((t) => t + 1), 100);
-    return () => clearInterval(id);
-  }, []);
-
   const small = level === 'daerah';
   // District page, state picked, full screen: bubbles and labels grow to fill the bigger map.
   const big = small && fullscreen && !!focus;
@@ -227,6 +219,32 @@ export default function PriceMapInner({
   const prices = bubbles.map(({ p }) => p.price!).filter((v) => Number.isFinite(v));
   const minPrice = prices.length ? Math.min(...prices) : 0;
   const maxPrice = prices.length ? Math.max(...prices) : 0;
+
+  const isBlinking = (p: MapPoint) => {
+    // Muhammad (3 Dec 2026): in Paparan Harga Minggu Terkini at the
+    // fullscreen Negeri page, the lowest- and highest-price states
+    // blink smoothly (ties included), for every variety and level.
+    const extremeBlink =
+      level === 'negeri' && fullscreen && priceMode && p.price != null && (p.price === minPrice || p.price === maxPrice);
+    // Muhammad (3 Dec 2026): in Paparan Perbandingan Harga Mingguan at
+    // the fullscreen Negeri page, states changing by 20% or more either
+    // way pulse-blink smoothly, for every variety and level.
+    const changeBlink =
+      level === 'negeri' && fullscreen && !priceMode && p.change != null && Math.abs(p.change) >= 0.2;
+    return (!fullscreen && !!highlight && normalizeName(p.label) === normalizeName(highlight)) || extremeBlink || changeBlink;
+  };
+  const anyBlink = bubbles.some(({ p }) => isBlinking(p));
+
+  // Pulse phase for blinking bubbles: the radius itself grows and shrinks
+  // on a 2-second cycle, so the pulse shows in every build. The timer only
+  // runs while a bubble is blinking; otherwise it would redraw the whole map
+  // ten times a second for nothing.
+  const [pulse, setPulse] = useState(0);
+  useEffect(() => {
+    if (!anyBlink) return;
+    const id = setInterval(() => setPulse((t) => t + 1), 100);
+    return () => clearInterval(id);
+  }, [anyBlink]);
   const bubbleRadius = (p: MapPoint) =>
     priceMode ? radiusForPrice(p.price!, minPrice, maxPrice, small, big) : radiusFor(p.change, small, big);
   const bubbleColor = (p: MapPoint) =>
@@ -482,17 +500,7 @@ export default function PriceMapInner({
       {bubbles.map(({ p, center }) => {
         const color = bubbleColor(p);
         const baseRadius = bubbleRadius(p);
-        // Muhammad (3 Dec 2026): in Paparan Harga Minggu Terkini at the
-        // fullscreen Negeri page, the lowest- and highest-price states
-        // blink smoothly (ties included), for every variety and level.
-        const extremeBlink =
-          level === 'negeri' && fullscreen && priceMode && p.price != null && (p.price === minPrice || p.price === maxPrice);
-        // Muhammad (3 Dec 2026): in Paparan Perbandingan Harga Mingguan at
-        // the fullscreen Negeri page, states changing by 20% or more either
-        // way pulse-blink smoothly, for every variety and level.
-        const changeBlink =
-          level === 'negeri' && fullscreen && !priceMode && p.change != null && Math.abs(p.change) >= 0.2;
-        const blink = (!fullscreen && !!highlight && normalizeName(p.label) === normalizeName(highlight)) || extremeBlink || changeBlink;
+        const blink = isBlinking(p);
         const pulseWave = 0.5 + 0.5 * Math.sin((pulse * Math.PI) / 10);
         const radius = blink ? baseRadius * (1 + 0.45 * pulseWave) : baseRadius;
         return (

@@ -1,21 +1,17 @@
 import { Router } from 'express';
-import { body } from 'express-validator';
 import * as powerbiController from '../controllers/powerbi.controller';
-import { validateRequest } from '../middleware/validation.middleware';
+import { requireAdminPin } from '../middleware/admin-pin.middleware';
 
 const router = Router();
 
-// Check Power BI connectivity (auth + dataset reachability)
-router.get('/test', powerbiController.testPowerBIConnection);
+// Check Power BI connectivity (auth + dataset reachability).
+// Admin only: needs the same x-admin-pin header as saving slicer settings.
+router.get('/test', requireAdminPin, powerbiController.testPowerBIConnection);
 
 // Embed config (embed URL + View-only token) for the configured report
 router.get('/embed', powerbiController.getEmbedConfig);
 
-// Run an arbitrary DAX query against the configured dataset
-router.post(
-  '/query',
-  [body('dax').isString().notEmpty(), validateRequest],
-  powerbiController.runPowerBIQuery
-);
+// POST /query (run any DAX string) was removed: it was unauthenticated and
+// the dashboard never used it. Every dashboard query is built server-side.
 
 export default router;

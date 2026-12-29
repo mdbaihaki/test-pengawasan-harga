@@ -42,6 +42,35 @@ export class PowerBIService {
   // map data while clicking through states) skip Power BI entirely, which also
   // keeps bursts below the 429 throttle.
   private static queryCache = new Map<string, { rows: Record<string, any>[]; expiresAt: number }>();
+  // Identical queries already on their way to Power BI: later callers wait for
+  // the same answer instead of sending the query again.
+  private static inFlight = new Map<string, Promise<Record<string, any>[]>>();
+
+  private static readonly CACHE_TTL_MS = 5 * 60 * 1000;
+  // A long-running server would otherwise keep every expired entry forever.
+  private static readonly CACHE_PRUNE_AT = 500;
+  private static readonly CACHE_MAX = 1000;
+
+  /**
+   * Total time one query may take, including the token request and every
+   * 429/503 retry. Kept below the frontend HTTP timeout (60 s) so the browser
+   * always gets the backend's answer instead of cutting it off.
+   */
+  static readonly QUERY_BUDGET_MS = 50_000;
+  private static readonly ATTEMPT_TIMEOUT_MS = 30_000;
+
+  private static cacheSet(key: string, rows: Record<string, any>[]) {
+    const now = Date.now();
+    if (this.queryCache.size >= this.CACHE_PRUNE_AT) {
+      for (const [k, v] of this.queryCache) if (v.expiresAt <= now) this.queryCache.delete(k);
+    }
+    while (this.queryCache.size >= this.CACHE_MAX) {
+      const oldest = this.queryCache.keys().next().value;
+      if (oldest === undefined) break;
+      this.queryCache.delete(oldest);
+    }
+    this.queryCache.set(key, { rows, expiresAt: now + this.CACHE_TTL_MS });
+  }
 
   private static getConfig(): PowerBIConfig {
     const config: PowerBIConfig = {
@@ -120,6 +149,17 @@ export class PowerBIService {
   static async executeQuery(daxQuery: string): Promise<Record<string, any>[]> {
     const cached = this.queryCache.get(daxQuery);
     if (cached && cached.expiresAt > Date.now()) return cached.rows;
+
+    const pending = this.inFlight.get(daxQuery);
+    if (pending) return pending;
+
+    const request = this.runQuery(daxQuery).finally(() => this.inFlight.delete(daxQuery));
+    this.inFlight.set(daxQuery, request);
+    return request;
+  }
+
+  private static async runQuery(daxQuery: string): Promise<Record<string, any>[]> {
+    const deadline = Date.now() + this.QUERY_BUDGET_MS;
     const config = this.getConfig();
     const token = await this.getAccessToken();
 
@@ -127,8 +167,12 @@ export class PowerBIService {
 
     // Power BI throttles bursts of executeQueries calls with HTTP 429 (seen when
     // the dashboard fires many filter queries at once). Retry a few times with
-    // backoff instead of failing the request straight away.
+    // backoff instead of failing the request straight away, within the budget.
     for (let attempt = 0; ; attempt++) {
+    const remaining = deadline - Date.now();
+    if (remaining < 1000) {
+      throw new Error(`Power BI query failed: no answer within ${this.QUERY_BUDGET_MS / 1000}s`);
+    }
     try {
       const response = await axios.post(
         url,
@@ -141,20 +185,23 @@ export class PowerBIService {
             Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
           },
-          timeout: 30000,
+          timeout: Math.min(this.ATTEMPT_TIMEOUT_MS, remaining),
         }
       );
 
       const rows = response.data?.results?.[0]?.tables?.[0]?.rows ?? [];
-      this.queryCache.set(daxQuery, { rows, expiresAt: Date.now() + 5 * 60 * 1000 });
+      this.cacheSet(daxQuery, rows);
       return rows;
     } catch (error: any) {
       const status = error.response?.status;
       if ((status === 429 || status === 503) && attempt < 3) {
         const retryAfter = Number(error.response?.headers?.['retry-after']);
         const delay = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 1000 * 2 ** attempt;
-        await new Promise((resolve) => setTimeout(resolve, delay));
-        continue;
+        // Only wait if a retry can still finish inside the budget.
+        if (Date.now() + delay < deadline - 1000) {
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          continue;
+        }
       }
       const errObj = error.response?.data?.error;
       // Power BI nests the useful message under pbi.error / details.
