@@ -172,6 +172,8 @@ export const famaApi = {
       { hiddenVarieti },
       { headers: { 'x-admin-pin': pin } }
     ),
+  verifyPin: (pin: string) =>
+    apiClient.post<{ success: boolean }>('/fama/settings/verify-pin', {}, { headers: { 'x-admin-pin': pin } }),
   getYears: () => apiClient.get<FamaResponse<number[]>>('/fama/years'),
   getCatalog: () =>
     apiClient.get<FamaResponse<{ jenis: string; varieti: string }[]>>('/fama/catalog'),

@@ -5,6 +5,11 @@ export const getSettings = (_req: Request, res: Response) => {
   res.json({ success: true, data: readSettings(), timestamp: new Date().toISOString() });
 };
 
+/** Reached only with the correct PIN (requireAdminPin runs first). */
+export const verifyPin = (_req: Request, res: Response) => {
+  res.json({ success: true, timestamp: new Date().toISOString() });
+};
+
 export const putSettings = (req: Request, res: Response) => {
   if (!process.env.SETTINGS_ADMIN_PIN) {
     return res

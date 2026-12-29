@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight, Search, Settings, X } from 'lucide-react';
+import { famaApi } from '@/lib/api';
 import { useSettingsStore } from '@/lib/settings-store';
 import { useSlicerVisibility } from '@/lib/use-slicer-visibility';
 import { cn } from '@/lib/utils';
@@ -281,15 +282,119 @@ function SettingsDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Small gear button that opens the slicer settings. A dot shows when something is hidden. */
+/** Asks for the admin PIN before the settings open. Calls onUnlock only when the server accepts it. */
+function PinDialog({ onClose, onUnlock }: { onClose: () => void; onUnlock: () => void }) {
+  const [pin, setPin] = useState('');
+  const [checking, setChecking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const check = async () => {
+    if (!pin || checking) return;
+    setChecking(true);
+    setError(null);
+    try {
+      await famaApi.verifyPin(pin);
+      onUnlock();
+    } catch (e: any) {
+      const status = e?.response?.status;
+      setError(
+        e?.response?.data?.error ?? (status ? `Gagal menyemak PIN (${status}).` : 'Pelayan tidak dapat dihubungi.')
+      );
+      setPin('');
+      inputRef.current?.focus();
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-900/50 p-4"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="slicer-pin-title"
+        className="w-full max-w-sm rounded-2xl bg-white shadow-2xl"
+      >
+        <header className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+          <div>
+            <h2 id="slicer-pin-title" className="text-base font-semibold text-slate-800">
+              Tetapan Slicer
+            </h2>
+            <p className="mt-0.5 text-xs text-slate-500">Masukkan PIN admin untuk membuka tetapan.</p>
+          </div>
+          <button
+            onClick={onClose}
+            aria-label="Tutup"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </header>
+        <div className="space-y-2 px-5 py-4">
+          <input
+            ref={inputRef}
+            type="password"
+            value={pin}
+            onChange={(e) => {
+              setPin(e.target.value);
+              setError(null);
+            }}
+            onKeyDown={(e) => e.key === 'Enter' && check()}
+            placeholder="PIN admin"
+            autoComplete="off"
+            aria-label="PIN admin"
+            className="h-10 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+          />
+          {error && (
+            <p role="alert" className="text-xs text-rose-600">
+              {error}
+            </p>
+          )}
+        </div>
+        <footer className="flex justify-end gap-2 border-t border-slate-100 px-5 py-3">
+          <button
+            onClick={onClose}
+            className="h-9 rounded-lg border border-slate-200 px-4 text-sm text-slate-600 hover:bg-slate-50"
+          >
+            Batal
+          </button>
+          <button
+            onClick={check}
+            disabled={!pin || checking}
+            className="h-9 rounded-lg bg-teal-600 px-4 text-sm font-medium text-white hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {checking ? 'Menyemak...' : 'Buka'}
+          </button>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Small gear button for the slicer settings. It asks for the admin PIN first;
+ * the list opens only after the server accepts it. Saving asks for the PIN
+ * again. A dot shows when something is hidden.
+ */
 export function SlicerSettingsButton() {
-  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState<'closed' | 'pin' | 'open'>('closed');
   const { hiddenSet } = useSlicerVisibility();
 
   return (
     <>
       <button
-        onClick={() => setOpen(true)}
+        onClick={() => setStep('pin')}
         aria-label="Tetapan slicer"
         title="Tetapan slicer"
         className="relative inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-teal-700"
@@ -299,7 +404,8 @@ export function SlicerSettingsButton() {
           <span className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-white" />
         )}
       </button>
-      {open && <SettingsDialog onClose={() => setOpen(false)} />}
+      {step === 'pin' && <PinDialog onClose={() => setStep('closed')} onUnlock={() => setStep('open')} />}
+      {step === 'open' && <SettingsDialog onClose={() => setStep('closed')} />}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import * as famaController from '../controllers/fama.controller';
 import * as settingsController from '../controllers/settings.controller';
+import { requireAdminPin } from '../middleware/admin-pin.middleware';
 
 const router = Router();
 
@@ -11,9 +12,12 @@ router.get('/hierarchy/:level', famaController.getHierarchy);
 // Jenis Komoditi -> Varieti pairs (slicer settings)
 router.get('/catalog', famaController.getCatalog);
 
-// Shared slicer settings: anyone can read, saving needs the admin PIN
+// Shared slicer settings: anyone can read, saving needs the admin PIN.
+// Wrong PINs are counted and limited (see admin-pin.middleware).
 router.get('/settings', settingsController.getSettings);
-router.put('/settings', settingsController.putSettings);
+router.put('/settings', requireAdminPin, settingsController.putSettings);
+// Checks the admin PIN before the gear (Tetapan slicer) panel opens.
+router.post('/settings/verify-pin', requireAdminPin, settingsController.verifyPin);
 
 // Dates with prices under the filter (Tarikh slicer), e.g. ?minggu=M33 : 2026
 router.get('/dates', famaController.getDates);
