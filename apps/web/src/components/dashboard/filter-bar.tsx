@@ -414,7 +414,11 @@ export function FilterBar() {
           options={varietyOptions}
           loading={!varietyListReady}
           note={
-            nothingPriced ? (
+            vis.settingsUnavailable ? (
+              <p className="text-[11px] leading-snug text-amber-600">
+                Tetapan varieti tidak dapat dimuat. Muat semula halaman.
+              </p>
+            ) : nothingPriced ? (
               <p className="text-[11px] leading-snug text-amber-600">
                 Tiada varieti dalam tetapan anda yang ada harga untuk penapis semasa
                 {weekMode !== 'all' && week ? ` (${week})` : ''}. Senarai penuh ditunjukkan.{' '}
