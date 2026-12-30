@@ -27,7 +27,8 @@ const API_PREFIX = process.env.API_PREFIX || '/api/v1';
 
 // On the server the API sits behind an HTTPS reverse proxy on the same machine
 // (see deploy/). Trust only that local proxy, so req.ip is the real client.
-app.set('trust proxy', 'loopback');
+// On Vercel the platform sets X-Forwarded-For itself, so it can be trusted.
+app.set('trust proxy', process.env.VERCEL ? true : 'loopback');
 
 // Middleware
 app.use(helmet());
@@ -115,20 +116,22 @@ app.use((err: any, req: express.Request, res: express.Response, _next: express.N
 });
 
 // Graceful shutdown
-const gracefulShutdown = () => {
-  logger.info('Received shutdown signal, closing server...');
-  server.close(() => process.exit(0));
-};
+// Vercel runs the exported app itself; everywhere else it listens on a port.
+if (!process.env.VERCEL) {
+  const server = app.listen(PORT, () => {
+    logger.info(`Server running on port ${PORT}`);
+    logger.info(`API available at http://localhost:${PORT}${API_PREFIX}`);
+    logger.info(`Health check at http://localhost:${PORT}/health`);
+  });
 
-process.on('SIGTERM', gracefulShutdown);
-process.on('SIGINT', gracefulShutdown);
+  const gracefulShutdown = () => {
+    logger.info('Received shutdown signal, closing server...');
+    server.close(() => process.exit(0));
+  };
 
-// Start server
-const server = app.listen(PORT, () => {
-  logger.info(`Server running on port ${PORT}`);
-  logger.info(`API available at http://localhost:${PORT}${API_PREFIX}`);
-  logger.info(`Health check at http://localhost:${PORT}/health`);
-});
+  process.on('SIGTERM', gracefulShutdown);
+  process.on('SIGINT', gracefulShutdown);
+}
 
 // Handle unhandled promise rejections
 process.on('unhandledRejection', (reason) => {
@@ -141,4 +144,4 @@ process.on('uncaughtException', (error) => {
   process.exit(1);
 });
 
-export default server;
+export default app;

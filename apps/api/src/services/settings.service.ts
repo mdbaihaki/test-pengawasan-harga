@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { kvCommand, kvEnabled } from './kv.service';
 
 /**
  * Shared slicer settings, kept in one JSON file on the server so every
@@ -20,15 +21,32 @@ const MAX_NAME_LENGTH = 200;
 const filePath = () =>
   path.resolve(process.env.SETTINGS_FILE || path.join(process.cwd(), 'data', 'slicer-settings.json'));
 
-export function readSettings(): SlicerSettings {
+const KV_KEY = 'fama:slicer-settings';
+const nothingSaved = (): SlicerSettings => ({ hiddenVarieti: [], updatedAt: null });
+
+function parseSettings(raw: string): SlicerSettings {
+  const parsed = JSON.parse(raw);
+  const hidden = Array.isArray(parsed?.hiddenVarieti)
+    ? parsed.hiddenVarieti.filter((v: unknown): v is string => typeof v === 'string')
+    : [];
+  return { hiddenVarieti: hidden, updatedAt: typeof parsed?.updatedAt === 'string' ? parsed.updatedAt : null };
+}
+
+export async function readSettings(): Promise<SlicerSettings> {
+  if (kvEnabled()) {
+    // A storage error is thrown on purpose: answering with an empty list would
+    // show every variety to the public.
+    const raw = await kvCommand<string | null>('GET', KV_KEY);
+    return raw ? parseSettings(raw) : nothingSaved();
+  }
+  if (process.env.VERCEL) {
+    // No permanent disk here: without storage the saved list is unknown, not empty.
+    throw new Error('Settings storage is not configured (KV_REST_API_URL / KV_REST_API_TOKEN).');
+  }
   try {
-    const parsed = JSON.parse(fs.readFileSync(filePath(), 'utf8'));
-    const hidden = Array.isArray(parsed?.hiddenVarieti)
-      ? parsed.hiddenVarieti.filter((v: unknown): v is string => typeof v === 'string')
-      : [];
-    return { hiddenVarieti: hidden, updatedAt: typeof parsed?.updatedAt === 'string' ? parsed.updatedAt : null };
+    return parseSettings(fs.readFileSync(filePath(), 'utf8'));
   } catch {
-    return { hiddenVarieti: [], updatedAt: null }; // no file yet, or unreadable: show everything
+    return nothingSaved(); // no file yet, or unreadable: show everything
   }
 }
 
@@ -43,8 +61,12 @@ export function sanitizeHidden(input: unknown): string[] | null {
   return [...out];
 }
 
-export function writeSettings(hiddenVarieti: string[]): SlicerSettings {
+export async function writeSettings(hiddenVarieti: string[]): Promise<SlicerSettings> {
   const settings: SlicerSettings = { hiddenVarieti, updatedAt: new Date().toISOString() };
+  if (kvEnabled()) {
+    await kvCommand('SET', KV_KEY, JSON.stringify(settings));
+    return settings;
+  }
   const target = filePath();
   fs.mkdirSync(path.dirname(target), { recursive: true });
   // Write to a temp file and rename, so a crash never leaves a half-written file.

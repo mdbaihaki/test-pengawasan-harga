@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { pinMatches } from '../services/settings.service';
+import { kvCommand, kvEnabled } from '../services/kv.service';
 
 /**
  * Wrong-PIN limit. The PIN is short (4 digits), so without a limit it could be
@@ -40,10 +41,42 @@ function recordFailure(key: string) {
 }
 
 /**
+ * The same limit when several server instances share the count (Vercel). The
+ * attempt is counted before the PIN is checked, so parallel guesses cannot slip
+ * past. A correct PIN clears the count. If the storage is down, access is refused.
+ */
+async function requirePinWithSharedLimit(ip: string, req: Request, res: Response, next: NextFunction) {
+  const key = `fama:pin-fail:${ip}`;
+  try {
+    const count = await kvCommand<number>('INCR', key);
+    if (count === 1) await kvCommand('PEXPIRE', key, WINDOW_MS);
+    if (count > MAX_FAILURES) {
+      let left = await kvCommand<number>('PTTL', key);
+      if (left < 0) {
+        await kvCommand('PEXPIRE', key, WINDOW_MS);
+        left = WINDOW_MS;
+      }
+      return res.status(429).json({
+        success: false,
+        error: `Terlalu banyak cubaan PIN salah. Cuba lagi selepas ${Math.ceil(left / 60_000)} minit.`,
+      });
+    }
+    if (!pinMatches(req.get('x-admin-pin'))) {
+      return res.status(401).json({ success: false, error: 'PIN tidak betul.' });
+    }
+    await kvCommand('DEL', key);
+    return next();
+  } catch (error) {
+    console.error('PIN limit storage error:', (error as Error).message);
+    return res.status(502).json({ success: false, error: 'Tetapan tidak dapat dicapai. Cuba lagi.' });
+  }
+}
+
+/**
  * Lets the request through only with the correct x-admin-pin header
  * (SETTINGS_ADMIN_PIN). Same check and messages as saving slicer settings.
  */
-export const requireAdminPin = (req: Request, res: Response, next: NextFunction) => {
+export const requireAdminPin = async (req: Request, res: Response, next: NextFunction) => {
   if (!process.env.SETTINGS_ADMIN_PIN) {
     return res
       .status(503)
@@ -51,6 +84,8 @@ export const requireAdminPin = (req: Request, res: Response, next: NextFunction)
   }
 
   const key = clientKey(req);
+  if (kvEnabled()) return requirePinWithSharedLimit(key, req, res, next);
+
   const wait = lockedMinutesLeft(key);
   if (wait > 0) {
     return res
