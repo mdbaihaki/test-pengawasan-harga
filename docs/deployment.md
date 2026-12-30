@@ -1,5 +1,9 @@
 # Deploying the API on an always-on server
 
+> **Not the current setup.** The API now runs on Vercel (see the README). Keep this
+> guide only if you move the API to your own server. Note that the current variety
+> list is in Vercel's Redis storage, not in `slicer-settings.json`.
+
 Goal: the Vercel dashboard no longer depends on the laptop. The API runs as a
 service on a small Linux server (Ubuntu/Debian assumed), behind HTTPS.
 
